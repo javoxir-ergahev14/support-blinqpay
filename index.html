@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlinqPay - Support Centre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 50%, #134e4a 100%);
+      background-attachment: fixed;
+    }
+    .faq-item {
+      transition: all 0.3s ease;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out;
+    }
+    .faq-open .faq-answer {
+      max-height: 400px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-window {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 380px;
+      height: 520px;
+      background: #0f172a;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.7);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body class="text-zinc-100 min-h-screen">
+
+  <div class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Header -->
+    <div class="flex items-center gap-4 mb-10">
+      <div class=""><img src="./Logo.png" alt=""></div>
+      
+    </div>
+            
+    <div>
+        <h1 class="text-4xl font-bold tracking-tight">Support Centre</h1>
+        <p class="text-blue-200">BlinqPay — Tez va ishonchli yordam</p>
+      </div>
+    <!-- Search -->
+    <div class="relative mb-16 mt-10">
+      <input id="searchInput" type="text" 
+             placeholder="Savolingizni yozing... (masalan: pul o'tkazish, hisob bloklandi)"
+             class="w-full bg-white/10 backdrop-blur-md border border-white/30 focus:border-cyan-400 rounded-3xl py-7 px-8 text-lg outline-none placeholder-zinc-300">
+      <button onclick="searchHelp()" 
+              class="absolute right-4 top-1/2 -translate-y-1/2 bg-cyan-500 hover:bg-cyan-400 px-10 py-4 rounded-3xl font-medium transition">
+        <i class="fas fa-search"></i>
+      </button>
+    </div>
+
+    <!-- Popular Topics -->
+    <h2 class="text-2xl font-semibold mb-6 text-white">Mashhur mavzular</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+      <div class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20 hover:border-cyan-400 transition">
+        <i class="fas fa-wallet text-4xl text-cyan-400 mb-4"></i>
+        <h3 class="font-semibold text-xl">Hisob va Balans</h3>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20 hover:border-cyan-400 transition">
+        <i class="fas fa-exchange-alt text-4xl text-cyan-400 mb-4"></i>
+        <h3 class="font-semibold text-xl">Pul O‘tkazmalari</h3>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20 hover:border-cyan-400 transition">
+        <i class="fas fa-shield-alt text-4xl text-cyan-400 mb-4"></i>
+        <h3 class="font-semibold text-xl">Xavfsizlik</h3>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 class="text-3xl font-semibold mb-8 text-white">Tez-tez so‘raladigan savollar</h2>
+    <div id="faqContainer" class="space-y-4"></div>
+
+    <!-- Contact -->
+    <div class="mt-20 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-12 text-center">
+      <h3 class="text-3xl font-semibold mb-4">Yana yordam kerakmi?</h3>
+      <p class="text-blue-100 mb-10">Bizning jamoa sizga tez yordam berishga tayyor</p>
+      
+      <div class="flex flex-wrap justify-center gap-6">
+        <button onclick="openEmailModal()" 
+                class="bg-white/10 hover:bg-white/20 border border-white/30 px-10 py-5 rounded-2xl flex items-center gap-4 text-lg font-medium transition backdrop-blur-md">
+          <i class="fas fa-envelope text-2xl"></i>
+          <span>Email yozish</span>
+        </button>
+
+        <button onclick="openChat()" 
+                class="bg-cyan-500 hover:bg-cyan-400 px-10 py-5 rounded-2xl flex items-center gap-4 text-lg font-medium transition text-black">
+          <i class="fas fa-comments text-2xl"></i>
+          <span>Live Chat</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Modal -->
+  <div id="emailModal" class="modal">
+    <div class="bg-zinc-900 w-full max-w-lg mx-4 rounded-3xl overflow-hidden">
+      <div class="px-8 py-6 border-b border-zinc-700 flex items-center justify-between">
+        <h3 class="text-2xl font-semibold">Supportga yozish</h3>
+        <button onclick="closeEmailModal()" class="text-3xl text-zinc-400 hover:text-white">×</button>
+      </div>
+      <div class="p-8 space-y-6">
+        <div>
+          <label class="block text-sm text-zinc-400 mb-2">Mavzu</label>
+          <input id="emailSubject" type="text" placeholder="Masalan: Hisobdan pul chiqarish muammosi" 
+                 class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-4 focus:border-cyan-400 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm text-zinc-400 mb-2">Xabaringiz</label>
+          <textarea id="emailMessage" rows="8" placeholder="Muammoni batafsil yozing..."
+                    class="w-full bg-zinc-800 border border-zinc-700 rounded-3xl px-6 py-5 focus:border-cyan-400 outline-none resize-none"></textarea>
+        </div>
+      </div>
+      <div class="p-6 border-t border-zinc-700 flex gap-4">
+        <button onclick="closeEmailModal()" class="flex-1 py-4 bg-zinc-800 hover:bg-zinc-700 rounded-2xl font-medium">Bekor qilish</button>
+        <button onclick="sendEmail()" class="flex-1 py-4 bg-cyan-500 hover:bg-cyan-400 text-black rounded-2xl font-medium">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Chat -->
+  <div id="chatWindow" class="chat-window">
+    <div class="bg-zinc-800 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></div>
+        <div>
+          <p class="font-medium">BlinqPay Support</p>
+          <p class="text-xs text-cyan-400">Online</p>
+        </div>
+      </div>
+      <button onclick="closeChat()" class="text-3xl text-zinc-400 hover:text-white">×</button>
+    </div>
+    <div id="chatMessages" class="flex-1 p-6 overflow-y-auto bg-zinc-950 space-y-4"></div>
+    <div class="p-4 border-t border-zinc-700 bg-zinc-900">
+      <div class="flex gap-3">
+        <input id="chatInput" type="text" placeholder="Xabaringizni yozing..." 
+               class="flex-1 bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-3 outline-none focus:border-cyan-400">
+        <button onclick="sendMessage()" class="bg-cyan-500 hover:bg-cyan-400 w-12 h-12 rounded-2xl flex items-center justify-center text-black">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // FAQ ma'lumotlari (qisqartirdim)
+    const faqs = [
+      { q: "Hisobni qanday yarataman?", a: "Ro‘yxatdan o‘tish tugmasini bosing va telefon raqamingizni tasdiqlang." },
+      { q: "Pul o‘tkazish qancha vaqt oladi?", a: "Ichki o‘tkazmalar soniyalarda, boshqa banklarga 5–30 daqiqa ichida." },
+      { q: "Komissiya qancha?", a: "Ichki transferlar bepul." },
+      { q: "Hisobni bloklash mumkinmi?", a: "Sozlamalar → Xavfsizlik bo‘limida hisobni muzlatishingiz mumkin." }
+    ];
+
+    function createFAQ() {
+      const container = document.getElementById('faqContainer');
+      container.innerHTML = '';
+      faqs.forEach(faq => {
+        const div = document.createElement('div');
+        div.className = `faq-item bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl overflow-hidden`;
+        div.innerHTML = `
+          <div onclick="toggleFAQ(this)" class="px-8 py-6 flex justify-between cursor-pointer hover:bg-white/10">
+            <h4 class="font-medium">${faq.q}</h4>
+            <i class="fas fa-chevron-down transition-transform"></i>
+          </div>
+          <div class="faq-answer px-8 pb-8 text-blue-100">${faq.a}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.toggleFAQ = function(el) {
+      const parent = el.parentElement;
+      const icon = el.querySelector('i');
+      document.querySelectorAll('.faq-open').forEach(i => i.classList.remove('faq-open'));
+      parent.classList.toggle('faq-open');
+      icon.style.transform = parent.classList.contains('faq-open') ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
+    // Email Modal
+    function openEmailModal() {
+      document.getElementById('emailModal').style.display = 'flex';
+    }
+    function closeEmailModal() {
+      document.getElementById('emailModal').style.display = 'none';
+    }
+    function sendEmail() {
+      if (document.getElementById('emailMessage').value.trim() === '') {
+        alert("Xabaringizni yozing!");
+        return;
+      }
+      alert("✅ Xabaringiz yuborildi! Tez orada javob beramiz.");
+      closeEmailModal();
+      document.getElementById('emailSubject').value = '';
+      document.getElementById('emailMessage').value = '';
+    }
+
+    // Live Chat
+    function openChat() {
+      document.getElementById('chatWindow').style.display = 'flex';
+      if (document.getElementById('chatMessages').children.length === 0) {
+        setTimeout(() => addBotMessage("Salom! Qanday yordam bera olamiz?"), 400);
+      }
+    }
+    function closeChat() { document.getElementById('chatWindow').style.display = 'none'; }
+
+    function addBotMessage(text) {
+      const chat = document.getElementById('chatMessages');
+      const msg = document.createElement('div');
+      msg.className = "bg-zinc-800 rounded-2xl px-5 py-3 max-w-[85%]";
+      msg.textContent = text;
+      chat.appendChild(msg);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = document.getElementById('chatMessages');
+      const userMsg = document.createElement('div');
+      userMsg.className = "bg-cyan-500 text-black ml-auto max-w-[85%] px-5 py-3 rounded-2xl";
+      userMsg.textContent = text;
+      chat.appendChild(userMsg);
+      chat.scrollTop = chat.scrollHeight;
+      input.value = '';
+
+      setTimeout(() => addBotMessage("Rahmat! Operatorimiz tez orada javob beradi."), 800);
+    }
+
+    function searchHelp() {
+      const query = document.getElementById('searchInput').value.trim();
+      if (query) alert(`"${query}" bo'yicha qidirilmoqda...`);
+    }
+
+    document.getElementById('chatInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+    window.onload = createFAQ;
+  </script>
+</body>
+</html>
